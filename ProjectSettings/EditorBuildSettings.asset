@@ -5,17 +5,17 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
-    path: Assets/Scenes/SolarSystem.unity
-    guid: 4c2ad848d07d000418444d4efd198bc1
+    path: Assets/Scenes/sistemasolar.unity
+    guid: 9329e18428dbc814aaaca8533d5607cd
+  - enabled: 1
+    path: Assets/Scenes/ISS.unity
+    guid: f507af8e998b860408b3a3c2fd242bdb
   m_configObjects:
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: b63c666430476d146bb5c1bd8eef8040,
       type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 760aa871882cd404286cb2a589291230,
       type: 2}
-    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: a6eaf7225077dfc4ab9b18f00fb97006,
+    com.unity.openxr.settings4: {fileID: 11400000, guid: a6eaf7225077dfc4ab9b18f00fb97006,
       type: 2}
   m_UseUCBPForAssetBundles: 0
