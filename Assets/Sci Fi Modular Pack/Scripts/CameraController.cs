@@ -1,70 +1,154 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ISS
 {
+    /// <summary>
+    /// Controle em primeira pessoa para caminhar pelo interior da estação.
+    /// Desktop: WASD/setas para andar, mouse para olhar, Shift para capturar o mouse
+    /// e Espaço para correr.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
     public class CameraController : MonoBehaviour
     {
-        public float Sensitivity = 0.9f;
+        [Header("Movimento")]
+        [Range(0.5f, 8f)]
+        public float Speed = 3.5f;
 
-        [Range(0,100)]
-        public float Speed = 20f;
-        [Range(0,100)]
-        public float RotationSpeed = 7f;
+        [Range(1f, 3f)]
+        public float SprintMultiplier = 1.7f;
+
+        [Range(0f, 30f)]
+        public float Gravity = 18f;
+
+        [Header("Olhar")]
+        [Range(0.05f, 5f)]
+        public float Sensitivity = 1.5f;
+
+        [Range(30f, 89f)]
+        public float VerticalLookLimit = 80f;
+
+        [Header("Cursor")]
         public bool LockMouse;
-        private float Xaxis;
-        private float Yaxis;
-        private float LastX;
-        private float LastY;
-        private float AdvanceSpeed = 1f;
 
-        private void LateUpdate()
+        private CharacterController character;
+        private float yaw;
+        private float pitch;
+        private float verticalVelocity;
+
+        private void Awake()
         {
-            if(Input.GetMouseButton(0) || Input.GetKeyDown(KeyCode.LeftShift))
-            {
-                LockMouse = !LockMouse;
-                if(!LockMouse)
-                {
-                    Cursor.lockState = CursorLockMode.None;
-                    Cursor.visible = true;
-                }
-                else
-                {
-                    Cursor.lockState = CursorLockMode.Locked;
-                    Cursor.visible = false;
-                }
-            }
-            if(Input.GetKeyDown(KeyCode.Escape))
-            {
-                Application.Quit();
-            }
-            Move();
+            PrepareStationColliders();
+
+            character = GetComponent<CharacterController>();
+            if (character == null)
+                character = gameObject.AddComponent<CharacterController>();
+
+            // A câmera da cena já está na altura dos olhos. O centro da cápsula
+            // é deslocado para baixo para alinhar sua base ao piso existente.
+            character.height = 1.45f;
+            character.radius = 0.24f;
+            character.center = new Vector3(0f, -0.74f, 0f);
+            character.slopeLimit = 45f;
+            character.stepOffset = 0.25f;
+            character.skinWidth = 0.04f;
+            character.minMoveDistance = 0.001f;
+            character.detectCollisions = true;
+
+            Vector3 angles = transform.localEulerAngles;
+            yaw = angles.y;
+            pitch = NormalizeAngle(angles.x);
         }
 
-        private void Move()
+        private void PrepareStationColliders()
         {
-            if(LockMouse)
-            {
-                Xaxis = Input.GetAxis("Mouse X") + LastX * Sensitivity;
-                Yaxis = -Input.GetAxis("Mouse Y") + LastY * Sensitivity;
-                LastX = Xaxis;
-                LastY = Yaxis;
-                transform.Rotate(RotationSpeed * Yaxis * Time.deltaTime, RotationSpeed * Xaxis * Time.deltaTime, 0);
-                if(Input.GetKey(KeyCode.Space))
-                {
-                    AdvanceSpeed = 5f;
-                }
-            }
-            else
-            {
-                AdvanceSpeed = 1;
-            }
-            transform.Translate(AdvanceSpeed * Speed * Input.GetAxis("Horizontal") * Time.deltaTime, 0, AdvanceSpeed * Speed * Input.GetAxis("Vertical") * Time.deltaTime);
+            // A cena original não tinha colliders nos módulos de piso e parede.
+            // Criamos colliders somente nesses elementos estruturais, evitando
+            // adicionar colisores a luzes, barras e detalhes decorativos.
+            MeshFilter[] meshes = FindObjectsOfType<MeshFilter>();
+            int added = 0;
 
-            Vector3 stayHorizontal = transform.eulerAngles;
-            stayHorizontal.z = 0f;
-            transform.eulerAngles = stayHorizontal;
+            foreach (MeshFilter meshFilter in meshes)
+            {
+                if (meshFilter.sharedMesh == null)
+                    continue;
+
+                string objectName = meshFilter.gameObject.name;
+                bool isStructure =
+                    objectName.IndexOf("Floor", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    objectName.IndexOf("Wall", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (!isStructure || meshFilter.GetComponent<Collider>() != null)
+                    continue;
+
+                MeshCollider meshCollider = meshFilter.gameObject.AddComponent<MeshCollider>();
+                meshCollider.sharedMesh = meshFilter.sharedMesh;
+                meshCollider.convex = false;
+                added++;
+            }
+
+            Debug.Log($"ISS: {added} colliders estruturais preparados para a navegação.");
+        }
+
+        private void Update()
+        {
+            HandleCursor();
+            HandleLook();
+            HandleMovement();
+        }
+
+        private void HandleCursor()
+        {
+            if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetMouseButtonDown(0))
+                SetCursorLock(!LockMouse);
+        }
+
+        private void HandleLook()
+        {
+            if (!LockMouse)
+                return;
+
+            yaw += Input.GetAxis("Mouse X") * Sensitivity;
+            pitch -= Input.GetAxis("Mouse Y") * Sensitivity;
+            pitch = Mathf.Clamp(pitch, -VerticalLookLimit, VerticalLookLimit);
+            transform.localRotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
+
+        private void HandleMovement()
+        {
+            float horizontal = Input.GetAxisRaw("Horizontal");
+            float forward = Input.GetAxisRaw("Vertical");
+            float speed = Speed * (Input.GetKey(KeyCode.Space) ? SprintMultiplier : 1f);
+
+            Quaternion heading = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 direction = heading * new Vector3(horizontal, 0f, forward);
+            direction = Vector3.ClampMagnitude(direction, 1f);
+
+            if (character.isGrounded && verticalVelocity < 0f)
+                verticalVelocity = -2f;
+            else
+                verticalVelocity -= Gravity * Time.deltaTime;
+
+            Vector3 motion = direction * speed;
+            motion.y = verticalVelocity;
+            character.Move(motion * Time.deltaTime);
+        }
+
+        private void SetCursorLock(bool locked)
+        {
+            LockMouse = locked;
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+
+        private void OnDisable()
+        {
+            SetCursorLock(false);
+        }
+
+        private static float NormalizeAngle(float angle)
+        {
+            if (angle > 180f) angle -= 360f;
+            return angle;
         }
     }
 }
