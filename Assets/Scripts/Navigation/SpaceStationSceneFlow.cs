@@ -3,8 +3,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 
 /// <summary>
-/// Navegação inicial entre a cena do sistema solar e o interior da ISS.
-/// O controlador é criado automaticamente e permanece ativo durante a troca de cenas.
+/// Navegação entre o sistema solar e o interior da ISS.
+/// O controlador persiste durante as trocas de cena.
 /// </summary>
 public sealed class SpaceStationSceneFlow : MonoBehaviour
 {
@@ -40,23 +40,25 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        if (isLoading) return;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
 
-        // Na ISS, ESC retorna ao sistema solar. Na cena espacial, não interfere
-        // nos controles de foco e câmera já existentes.
-        if (SceneManager.GetActiveScene().name == StationScene &&
-            Input.GetKeyDown(KeyCode.Escape))
-        {
-            LoadScene(SolarScene);
-        }
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        isLoading = false;
     }
 
     private void OnGUI()
     {
-        // A interface IMGUI é uma navegação provisória para desktop.
-        // Em VR, a navegação deverá ser apresentada em um Canvas World Space/XR.
+        // Interface desktop provisória. A interface VR será criada em Canvas
+        // World Space com interações XR, sem depender de IMGUI.
         if (XRSettings.isDeviceActive) return;
 
         string scene = SceneManager.GetActiveScene().name;
@@ -64,13 +66,13 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
 
         EnsureStyles();
 
-        const float panelWidth = 220f;
-        const float panelHeight = 104f;
+        const float panelWidth = 236f;
+        const float panelHeight = 112f;
         var panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, panelHeight);
 
         GUI.Box(panel, GUIContent.none, panelStyle);
-
         GUILayout.BeginArea(new Rect(panel.x + 12f, panel.y + 9f, panel.width - 24f, panel.height - 18f));
+
         GUILayout.Label(scene == SolarScene ? "EXPLORAÇÃO ESPACIAL" : "ESTAÇÃO ESPACIAL ISS", titleStyle);
 
         if (isLoading)
@@ -86,7 +88,8 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
         {
             if (GUILayout.Button("←  VOLTAR AO ESPAÇO", buttonStyle))
                 LoadScene(SolarScene);
-            GUILayout.Label("ESC: retornar ao sistema solar", titleStyle);
+            GUILayout.Label("WASD: mover  •  Mouse: olhar", titleStyle);
+            GUILayout.Label("Shift: cursor  •  Espaço: correr", titleStyle);
         }
 
         GUILayout.EndArea();
@@ -105,7 +108,12 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
         }
 
         isLoading = true;
-        SceneManager.LoadSceneAsync(sceneName);
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        if (operation == null)
+        {
+            isLoading = false;
+            Debug.LogError($"Não foi possível iniciar o carregamento da cena '{sceneName}'.");
+        }
     }
 
     private void EnsureStyles()
