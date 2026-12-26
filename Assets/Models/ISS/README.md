@@ -1,28 +1,32 @@
 # ISS — modelo externo NASA
 
-## Arquivo de origem
-
 Modelo 3D da International Space Station disponibilizado pela NASA Visualization Technology Applications and Development (VTAD).
 
-- Formato escolhido para Unity: glTF Binary (`.glb`).
-- Arquivo esperado: `ISS_stationary.glb`.
-- O arquivo USDZ é uma alternativa para fluxos Apple/AR e não deve ser importado junto com o GLB neste projeto.
+## Arquivo necessário
 
-## Instalação local do modelo
+- Formato principal: glTF Binary (`.glb`).
+- Nome esperado: `ISS_stationary.glb`.
+- O modelo USDZ é a alternativa para fluxos Apple/AR; não importe os dois formatos simultaneamente.
 
-O binário original não é incluído neste commit. Copie o arquivo baixado da NASA para esta pasta, mantendo exatamente o nome:
+O binário GLB não é armazenado neste repositório. Baixe o GLB na página original da NASA e copie-o para esta pasta. O arquivo deve ficar exatamente em:
 
 `Assets/Models/ISS/ISS_stationary.glb`
 
-A dependência Unity glTFast (`com.unity.cloud.gltfast`) foi adicionada ao `Packages/manifest.json` para permitir a importação de `.glb` no Editor. Aguarde o Package Manager concluir a instalação e o Unity importar o modelo. O arquivo deve aparecer como asset 3D na janela Project.
+O projeto mantém um arquivo `.meta` com o GUID esperado pelo Prefab e pela cena. Não apague ou regenere esse arquivo depois de copiar o GLB. A preservação do GUID é necessária para manter as referências do Unity.
 
-## Integração planejada
+## Prefab e cena
 
-1. Manter `Assets/Scenes/ISS.unity` como ambiente interno explorável.
-2. Usar o GLB como representação externa da estação na experiência do Sistema Solar.
-3. Posicionar e dimensionar o modelo somente após inspecionar seus bounds e orientação no Unity; não assumir escala em metros sem validar o arquivo.
-4. Manter o exterior e o interior como ambientes/representações separados para evitar carregar a geometria externa completa durante a exploração interna.
-5. Validar materiais, iluminação, colisões e desempenho em desktop antes de habilitar o modelo em XR.
+- `ISS_Exterior.prefab` é o Prefab reutilizável enviado a partir do Unity Editor.
+- A cena `Assets/Scenes/sistemasolar.unity` usa o modelo GLB como representação externa da estação, vinculada à Terra na posição visual anteriormente ocupada pelo prefab ausente.
+- A cena `Assets/Scenes/ISS.unity` permanece como ambiente interno explorável e não foi substituída.
+
+## Escala
+
+A cena do Sistema Solar é esquemática e não está em escala astronômica real. A estação usa escala visual local de 0,02, preservando a posição aproximada que existia para o modelo anterior. Ajustes finos devem ser feitos no Unity após inspeção visual.
+
+## Importador
+
+O projeto usa Unity glTFast (`com.unity.cloud.gltfast`) para importar o GLB no Editor. Após copiar o arquivo, aguarde o Unity terminar a importação antes de abrir a cena.
 
 ## Créditos
 
