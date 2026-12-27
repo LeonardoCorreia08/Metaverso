@@ -1,0 +1,1 @@
+Package trigger for final v7 shuttle mesh integration and persistent Unity mesh/material assets.
