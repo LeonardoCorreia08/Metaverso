@@ -14,6 +14,17 @@ Projeto Unity de exploração espacial com Sistema Solar, ambiente interno da IS
 3. Extraia o ZIP em uma pasta local.
 4. Para completar os modelos externos, também importe o pacote complementar de recursos descrito abaixo.
 
+## Correção visual do Sistema Solar e fundo espacial
+
+Depois de extrair o projeto, importe também o pacote **Metaverso_Skybox_Estelar.zip** na raiz do projeto, mesclando a pasta `Assets`. Ele contém as seis faces reais do céu estrelado e preserva os arquivos `.meta`.
+
+No Unity Editor, execute:
+
+1. **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado**. Isso substitui os oito componentes `SpriteRenderer` dos planetas/satélite por malhas esféricas 3D, preservando os objetos, as transformações e os scripts de órbita.
+2. **Metaverso → Criar 3ª cena — viagem galáctica**. A terceira cena é gerada como `Assets/Scenes/ViagemGalactica.unity` e adicionada às Build Settings.
+
+O projeto está usando HDRP; os materiais criados por esses comandos são adaptados para HDRP. As cores de base servem como fallback. Os mapas de superfície originais do ZIP `Sistema-Solar` vieram como ponteiros Git LFS, então as texturas detalhadas de cada planeta ainda precisam ser importadas como arquivos de imagem reais para substituir as cores provisórias.
+
 ## Recursos externos necessários
 
 Os arquivos binários grandes ficam fora do histórico Git para evitar aumentar excessivamente o repositório. Para esta distribuição, use o arquivo **`Metaverso_Recursos_Completos.zip`** (entregue separadamente do ZIP do repositório). Ele reúne os recursos necessários. O pacote complementar contém:
