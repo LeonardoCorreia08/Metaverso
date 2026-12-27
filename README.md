@@ -7,7 +7,7 @@ Projeto Unity de exploração espacial com Sistema Solar, estação espacial ISS
 A única versão oficial é a branch `main` deste repositório.
 
 - Unity: **6000.3.6f1**
-- Renderização: **HDRP**
+- Renderização: **URP High Fidelity**
 - Projeto completo: `Assets/`, `Packages/` e `ProjectSettings/`
 
 ## Download único
@@ -32,9 +32,9 @@ Os três arquivos estão na pasta `Assets/Scenes` e registrados nas Build Settin
 
 ## Sistema Solar 3D e ambiente
 
-A ferramenta **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado** converte os objetos planetários que estavam com `SpriteRenderer` em esferas 3D e configura o céu estrelado HDRP. O fundo da terceira cena usa as seis faces do pacote Real Stars Skybox; também há partículas de estrelas como complemento.
+A ferramenta **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado** converte os objetos planetários que estavam com `SpriteRenderer` em esferas 3D e configura o céu estrelado com shaders URP. O fundo da terceira cena usa as seis faces do pacote Real Stars Skybox; também há partículas de estrelas como complemento.
 
-Os materiais procuram texturas reais quando disponíveis. O ZIP original `Sistema-Solar` enviado anteriormente continha ponteiros Git LFS de 131 bytes em parte dos mapas de superfície, em vez das imagens. Nesses casos, são usadas cores HDRP de base até que os mapas reais sejam instalados.
+A configuração gráfica ativa é URP High Fidelity (o projeto também contém pacotes HDRP instalados, mas eles não são o pipeline ativo). Os materiais da cena galáctica e do fundo usam shaders URP. Os materiais procuram texturas reais quando disponíveis. O ZIP original `Sistema-Solar` enviado anteriormente continha ponteiros Git LFS de 131 bytes em parte dos mapas de superfície, em vez das imagens. Nesses casos, são usadas cores URP de base até que os mapas reais sejam instalados.
 
 ## Controles da missão galáctica
 
