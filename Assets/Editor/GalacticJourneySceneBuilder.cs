@@ -171,7 +171,7 @@ public static class GalacticJourneySceneBuilder
                 false),
             systemRoot.transform);
         ApplySurfaceMap(moonMaterialSphere.GetComponent<MeshRenderer>().sharedMaterial,
-            "Assets/Textures/Planets/2k_moon.jpg");
+            "Assets/Textures/Satellites/Moon/2k_moon.jpg");
         CreateOrbitCircle(systemRoot.transform, earth.position, 38f, orbitMaterial, "Órbita da Lua");
 
         CreateSaturnRing(
@@ -580,14 +580,14 @@ public static class GalacticJourneySceneBuilder
     {
         switch (name)
         {
-            case "Mercúrio": return "Assets/Textures/Planets/2k_mercury.jpg";
-            case "Vênus": return "Assets/Textures/Planets/2k_venus_surface.jpg";
-            case "Terra": return "Assets/Textures/Planets/2k_earth_daymap.jpg";
-            case "Marte": return "Assets/Textures/Planets/2k_mars.jpg";
-            case "Júpiter": return "Assets/Textures/Planets/2k_jupiter.jpg";
-            case "Saturno": return "Assets/Textures/Planets/2k_saturn.jpg";
-            case "Urano": return "Assets/Textures/Planets/2k_uranus.jpg";
-            case "Netuno": return "Assets/Textures/Planets/2k_neptune.jpg";
+            case "Mercúrio": return "Assets/Textures/Planets/Mercury/2k_mercury.jpg";
+            case "Vênus": return "Assets/Textures/Planets/Venus/2k_venus_surface.jpg";
+            case "Terra": return "Assets/Textures/Planets/Earth/2k_earth_daymap.jpg";
+            case "Marte": return "Assets/Textures/Planets/Mars/2k_mars.jpg";
+            case "Júpiter": return "Assets/Textures/Planets/Jupiter/2k_jupiter.jpg";
+            case "Saturno": return "Assets/Textures/Planets/Saturn/2k_saturn.jpg";
+            case "Urano": return "Assets/Textures/Planets/Uranus/2k_uranus.jpg";
+            case "Netuno": return "Assets/Textures/Planets/Neptune/2k_neptune.jpg";
             default: return string.Empty;
         }
     }
