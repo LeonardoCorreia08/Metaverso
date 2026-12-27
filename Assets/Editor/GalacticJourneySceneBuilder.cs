@@ -600,6 +600,8 @@ public static class GalacticJourneySceneBuilder
         if (texture == null)
             return;
 
+        if (material.HasProperty("_BaseMap"))
+            material.SetTexture("_BaseMap", texture);
         if (material.HasProperty("_BaseColorMap"))
             material.SetTexture("_BaseColorMap", texture);
         if (material.HasProperty("_UnlitColorMap"))
