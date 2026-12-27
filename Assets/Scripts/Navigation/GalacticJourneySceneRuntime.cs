@@ -16,7 +16,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 {
     private const string GeneratedRootName = "CENA 3 — Mundo Galáctico";
 
-    private const int CurrentGeneratedVersion = 6;
+    private const int CurrentGeneratedVersion = 7;
 
     [Header("Escala da missão")]
     [SerializeField] private float earthOrbit = 560f;
@@ -326,33 +326,10 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 
     private static GameObject CreateProceduralShip(Vector3 position, Vector3 direction, Transform parent)
     {
-        GameObject root = new GameObject("Módulo de viagem — nave 3D");
-        root.transform.SetParent(parent, false);
-        root.transform.position = position;
-        root.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-
-        Material hull = MakeMaterial("Ship_Titanium", new Color(0.68f, 0.75f, 0.83f), false);
-        Material glass = MakeMaterial("Ship_Cockpit", new Color(0.12f, 0.70f, 0.88f), true);
-        Material engine = MakeMaterial("Ship_Engine", new Color(0.12f, 0.42f, 1f), true);
-
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        body.name = "Fuselagem do módulo";
-        body.transform.SetParent(root.transform, false);
-        body.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        body.transform.localScale = new Vector3(5.5f, 15f, 5.5f);
-        body.GetComponent<Renderer>().sharedMaterial = hull;
-
-        GameObject cockpit = CreateSphere("Cabine panorâmica", position + direction * 14f + Vector3.up * 1.2f,
-            8f, glass, root.transform);
-        cockpit.transform.localPosition = new Vector3(0f, 1.2f, 12f);
-
-        CreateCube("Asa solar esquerda", position, new Vector3(34f, 0.8f, 12f), hull, root.transform)
-            .transform.localPosition = new Vector3(-24f, 0f, 0f);
-        CreateCube("Asa solar direita", position, new Vector3(34f, 0.8f, 12f), hull, root.transform)
-            .transform.localPosition = new Vector3(24f, 0f, 0f);
-        CreateCube("Módulo de propulsão", position - direction * 13f,
-            new Vector3(8f, 8f, 8f), engine, root.transform).transform.localPosition = new Vector3(0f, 0f, -17f);
-        return root;
+        // A nave agora é uma malha 3D detalhada, com fuselagem aerodinâmica,
+        // asas delta, cabine panorâmica, estabilizadores e motores duplos.
+        // O controlador de voo continua sendo anexado pelo BuildWorld.
+        return GalacticShuttleFactory.Create(position, direction, parent);
     }
 
     private static GameObject CreateCube(string name, Vector3 worldPosition, Vector3 scale,
