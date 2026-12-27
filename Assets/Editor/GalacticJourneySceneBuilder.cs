@@ -71,6 +71,7 @@ public static class GalacticJourneySceneBuilder
             "Universal Render Pipeline/Unlit",
             new Color(1f, 0.72f, 0.18f),
             true);
+        ApplySurfaceMap(sunMaterial, "Assets/Textures/Sun/2k_sun.jpg");
         Material orbitMaterial = CreateMaterial(
             "Assets/Materials/Journey/Orbit_Magenta.mat",
             "Universal Render Pipeline/Unlit",
@@ -138,6 +139,7 @@ public static class GalacticJourneySceneBuilder
                 "Universal Render Pipeline/Lit",
                 PlanetColor(definition.Name),
                 false);
+            ApplySurfaceMap(material, PlanetTexturePath(definition.Name));
 
             GameObject planet = CreatePlanet(
                 definition.Name,
@@ -162,11 +164,14 @@ public static class GalacticJourneySceneBuilder
             earth.position + new Vector3(0f, 28f, 22f),
             6f,
             CreateMaterial(
+                CreateMaterial(
                 "Assets/Materials/Journey/Moon_Surface_HDRP.mat",
                 "Universal Render Pipeline/Lit",
                 new Color(0.58f, 0.60f, 0.64f),
                 false),
             systemRoot.transform);
+        ApplySurfaceMap(moonMaterialSphere.GetComponent<MeshRenderer>().sharedMaterial,
+            "Assets/Textures/Planets/2k_moon.jpg");
         CreateOrbitCircle(systemRoot.transform, earth.position, 38f, orbitMaterial, "Órbita da Lua");
 
         CreateSaturnRing(
@@ -569,6 +574,44 @@ public static class GalacticJourneySceneBuilder
         if (shader == null) shader = Shader.Find("Unlit/Color");
         if (shader == null) shader = Shader.Find("Standard");
         return shader;
+    }
+
+    private static string PlanetTexturePath(string name)
+    {
+        switch (name)
+        {
+            case "Mercúrio": return "Assets/Textures/Planets/2k_mercury.jpg";
+            case "Vênus": return "Assets/Textures/Planets/2k_venus_surface.jpg";
+            case "Terra": return "Assets/Textures/Planets/2k_earth_daymap.jpg";
+            case "Marte": return "Assets/Textures/Planets/2k_mars.jpg";
+            case "Júpiter": return "Assets/Textures/Planets/2k_jupiter.jpg";
+            case "Saturno": return "Assets/Textures/Planets/2k_saturn.jpg";
+            case "Urano": return "Assets/Textures/Planets/2k_uranus.jpg";
+            case "Netuno": return "Assets/Textures/Planets/2k_neptune.jpg";
+            default: return string.Empty;
+        }
+    }
+
+    private static void ApplySurfaceMap(Material material, string texturePath)
+    {
+        if (material == null || string.IsNullOrEmpty(texturePath))
+            return;
+
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (texture == null)
+            return;
+
+        if (material.HasProperty("_BaseColorMap"))
+            material.SetTexture("_BaseColorMap", texture);
+        if (material.HasProperty("_UnlitColorMap"))
+            material.SetTexture("_UnlitColorMap", texture);
+        if (material.HasProperty("_MainTex"))
+            material.SetTexture("_MainTex", texture);
+        if (material.HasProperty("_BaseColor"))
+            material.SetColor("_BaseColor", Color.white);
+        if (material.HasProperty("_UnlitColor"))
+            material.SetColor("_UnlitColor", Color.white);
+        EditorUtility.SetDirty(material);
     }
 
     private static string SanitizeName(string value)
