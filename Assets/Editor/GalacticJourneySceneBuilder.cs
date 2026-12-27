@@ -165,6 +165,7 @@ public static class GalacticJourneySceneBuilder
             3.8f,
             AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Planets/mat_ringsOfSaturn.mat"));
 
+        Vector3 stationPosition = earth.position + new Vector3(-30f, 16f, -16f);
         GameObject stationAsset = AssetDatabase.LoadAssetAtPath<GameObject>(StationPath);
         if (stationAsset != null)
         {
@@ -173,7 +174,7 @@ public static class GalacticJourneySceneBuilder
             {
                 station.name = "ISS — ponto de partida";
                 station.transform.SetParent(systemRoot.transform, true);
-                station.transform.position = earth.position + new Vector3(-30f, 16f, -16f);
+                station.transform.position = stationPosition;
                 station.transform.rotation = Quaternion.Euler(0f, 25f, 0f);
                 // Mantém a proporção discreta definida para a ISS no Sistema Solar principal.
                 station.transform.localScale = Vector3.one * 0.02f;
@@ -187,8 +188,9 @@ public static class GalacticJourneySceneBuilder
         CreateAsteroidBelt(systemRoot.transform, asteroidMaterial);
         CreateStarfield(starMaterial);
 
-        Vector3 shipStart = earth.position + new Vector3(36f, 30f, -34f);
-        Vector3 directionToPluto = (pluto.transform.position - shipStart).normalized;
+        Vector3 directionToPluto = (pluto.transform.position - stationPosition).normalized;
+        // O módulo começa logo à frente da estação, como se tivesse acabado de desacoplar.
+        Vector3 shipStart = stationPosition + directionToPluto * 42f + Vector3.up * 12f;
 
         var shipRoot = new GameObject("Módulo de viagem");
         shipRoot.transform.position = shipStart;
