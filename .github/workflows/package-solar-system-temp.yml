@@ -36,7 +36,7 @@ jobs:
             "Assets/Textures/Planets/Neptune/2k_neptune.jpg"
             "Assets/Textures/Sun/2k_sun.jpg"
             "Assets/Textures/Satellites/Moon/2k_moon.jpg"
-            "Assets/Scripts/Navigation/GalacticJourneySceneRuntime.cs",
+            "Assets/Scripts/Navigation/GalacticJourneySceneRuntime.cs"
             "Assets/Editor/SolarTextureRepairTool.cs"
           )
 
