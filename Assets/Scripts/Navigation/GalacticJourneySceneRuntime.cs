@@ -16,7 +16,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 {
     private const string GeneratedRootName = "CENA 3 — Mundo Galáctico";
 
-    private const int CurrentGeneratedVersion = 5;
+    private const int CurrentGeneratedVersion = 6;
 
     [Header("Escala da missão")]
     [SerializeField] private float earthOrbit = 560f;
@@ -122,7 +122,8 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 
         Material orbitMaterial = MakeMaterial("Orbit_Magenta", new Color(0.82f, 0.12f, 1f), true);
         Material routeMaterial = MakeMaterial("Route_Cyan", new Color(0.16f, 0.82f, 1f), true);
-        Material sunMaterial = MakeMaterial("Sun_Emissive", new Color(1f, 0.55f, 0.10f), false, true);
+        // O Sol usa URP/Unlit: a superfície solar não pode depender da luz da própria cena.
+        Material sunMaterial = MakeMaterial("Sun_Emissive", Color.white, true);
         Material rockMaterial = MakeMaterial("Asteroid_Rock", new Color(0.25f, 0.28f, 0.34f), false);
 
         TryApplyTexture(sunMaterial, "2k_sun.jpg");
@@ -192,7 +193,9 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
     {
         float radians = angle * Mathf.Deg2Rad;
         Vector3 position = new Vector3(Mathf.Cos(radians) * radius, 0f, Mathf.Sin(radians) * radius);
-        Material material = MakeMaterial("Planet_" + SafeName(name), fallbackColor, false);
+        // A Terra recebe uma emissão suave mapeada pela mesma textura para que o lado
+        // noturno continue legível na vista Scene/Game sem apagar o relevo da luz solar.
+        Material material = MakeMaterial("Planet_" + SafeName(name), fallbackColor, false, name == "Terra");
         TryApplyTexture(material, TextureName(name));
 
         CreateOrbit(parent, radius, orbitMaterial, "Órbita de " + name);
@@ -643,6 +646,19 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 
         if (material.HasProperty("_Color"))
             material.SetColor("_Color", Color.white);
+
+        if (material.name == "Planet_Terra")
+        {
+            if (material.HasProperty("_EmissionMap"))
+                material.SetTexture("_EmissionMap", texture);
+
+            material.EnableKeyword("_EMISSION");
+
+            if (material.HasProperty("_EmissionColor"))
+                material.SetColor("_EmissionColor", Color.white * 0.18f);
+
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        }
 
         EditorUtility.SetDirty(material);
         Debug.Log("[Viagem Galáctica] Textura aplicada: " + filename + " -> " + material.name);
