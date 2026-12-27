@@ -1,0 +1,1 @@
+Package build trigger for v6: dedicated Earth surface visibility and Sun URP Unlit material.
