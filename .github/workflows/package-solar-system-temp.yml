@@ -36,7 +36,8 @@ jobs:
             "Assets/Textures/Planets/Neptune/2k_neptune.jpg"
             "Assets/Textures/Sun/2k_sun.jpg"
             "Assets/Textures/Satellites/Moon/2k_moon.jpg"
-            "Assets/Scripts/Navigation/GalacticJourneySceneRuntime.cs"
+            "Assets/Scripts/Navigation/GalacticJourneySceneRuntime.cs",
+            "Assets/Editor/SolarTextureRepairTool.cs"
           )
 
           for file in "${files[@]}"; do
@@ -54,7 +55,7 @@ jobs:
 
           Conteudo:
           - 10 texturas reais JPEG do Sistema Solar
-          - GalacticJourneySceneRuntime.cs (versao 3, conforme a branch main)
+          - GalacticJourneySceneRuntime.cs (versao 5, pacote de correcoes)
 
           INSTALACAO:
           1. Feche ou deixe o Unity aberto aguardando a importacao.
@@ -63,6 +64,9 @@ jobs:
           4. NAO substitua nem apague arquivos .meta existentes.
           5. No Unity, aguarde a importacao e abra:
              Assets/Scenes/ViagemGalactica.unity
+          6. Para reparar especificamente a textura da Terra, execute:
+             Tools > Metaverso > Reparar textura da Terra
+          7. Confirme "Terra corrigida" e salve a cena com Ctrl+S
 
           Os arquivos .meta foram intencionalmente omitidos para preservar os GUIDs
           existentes no projeto. Se o Unity criar .meta para algum arquivo que ainda
