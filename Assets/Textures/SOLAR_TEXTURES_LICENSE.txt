@@ -1,0 +1,5 @@
+Solar System Scope planet surface maps
+Source: https://www.solarsystemscope.com/textures/
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Maps included: Mercury, Venus, Earth day map, Mars, Jupiter, Saturn, Uranus, Neptune, Sun and Moon.
+The texture .meta GUIDs are preserved to reconnect the project's original Unity materials.
