@@ -61,6 +61,10 @@ public static class GalacticJourneySceneBuilder
         RenderSettings.reflectionIntensity = 0.15f;
         RenderSettings.fog = false;
         RenderSettings.skybox = null;
+        SpaceEnvironmentBuilder.CreateStarfieldCube(
+            "Fundo Estrelado — Viagem Galáctica",
+            9000f,
+            "ViagemGalactica");
 
         Material sunMaterial = CreateMaterial(
             "Assets/Materials/Journey/Sun_Emissive.mat",
@@ -129,9 +133,11 @@ public static class GalacticJourneySceneBuilder
         foreach (PlanetDefinition definition in definitions)
         {
             Vector3 position = OrbitPosition(definition.OrbitRadius, definition.Angle);
-            Material material = AssetDatabase.LoadAssetAtPath<Material>(definition.MaterialPath);
-            if (material == null)
-                Debug.LogWarning("Material não encontrado para " + definition.Name + ": " + definition.MaterialPath);
+            Material material = CreateMaterial(
+                "Assets/Materials/Journey/Planet_" + SanitizeName(definition.Name) + "_HDRP.mat",
+                "Universal Render Pipeline/Lit",
+                PlanetColor(definition.Name),
+                false);
 
             GameObject planet = CreatePlanet(
                 definition.Name,
@@ -155,7 +161,11 @@ public static class GalacticJourneySceneBuilder
             "Lua",
             earth.position + new Vector3(0f, 28f, 22f),
             6f,
-            AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Satellites/mat_moon.mat"),
+            CreateMaterial(
+                "Assets/Materials/Journey/Moon_Surface_HDRP.mat",
+                "Universal Render Pipeline/Lit",
+                new Color(0.58f, 0.60f, 0.64f),
+                false),
             systemRoot.transform);
         CreateOrbitCircle(systemRoot.transform, earth.position, 38f, orbitMaterial, "Órbita da Lua");
 
@@ -163,7 +173,11 @@ public static class GalacticJourneySceneBuilder
             planets["Saturno"],
             28f,
             3.8f,
-            AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Planets/mat_ringsOfSaturn.mat"));
+            CreateMaterial(
+                "Assets/Materials/Journey/Saturn_Rings_HDRP.mat",
+                "Universal Render Pipeline/Lit",
+                new Color(0.70f, 0.60f, 0.43f),
+                false));
 
         Vector3 stationPosition = earth.position + new Vector3(-30f, 16f, -16f);
         GameObject stationAsset = AssetDatabase.LoadAssetAtPath<GameObject>(StationPath);
@@ -508,22 +522,30 @@ public static class GalacticJourneySceneBuilder
     private static Material CreateMaterial(string path, string shaderName, Color color, bool emission)
     {
         Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        Shader shader = FindShader(shaderName);
         if (material == null)
         {
-            Shader shader = FindShader(shaderName);
             material = new Material(shader) { name = Path.GetFileNameWithoutExtension(path) };
             AssetDatabase.CreateAsset(material, path);
+        }
+        else if (material.shader != shader)
+        {
+            material.shader = shader;
         }
 
         if (material.HasProperty("_BaseColor"))
             material.SetColor("_BaseColor", color);
+        if (material.HasProperty("_UnlitColor"))
+            material.SetColor("_UnlitColor", color);
         if (material.HasProperty("_Color"))
             material.SetColor("_Color", color);
 
         if (emission)
         {
+            if (material.HasProperty("_EmissiveColor"))
+                material.SetColor("_EmissiveColor", color * 3.5f);
             if (material.HasProperty("_EmissionColor"))
-                material.SetColor("_EmissionColor", color * 2.5f);
+                material.SetColor("_EmissionColor", color * 3.5f);
             material.EnableKeyword("_EMISSION");
         }
 
@@ -533,12 +555,37 @@ public static class GalacticJourneySceneBuilder
 
     private static Shader FindShader(string preferred)
     {
-        Shader shader = Shader.Find(preferred);
-        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+        bool unlit = preferred.IndexOf("Unlit", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     preferred.IndexOf("Particles", StringComparison.OrdinalIgnoreCase) >= 0;
+        Shader shader = Shader.Find(unlit ? "HDRP/Unlit" : "HDRP/Lit");
+        if (shader == null) shader = Shader.Find(preferred);
+        if (shader == null) shader = Shader.Find("HDRP/Unlit");
         if (shader == null) shader = Shader.Find("Unlit/Color");
         if (shader == null) shader = Shader.Find("Standard");
         return shader;
+    }
+
+    private static string SanitizeName(string value)
+    {
+        foreach (char invalid in Path.GetInvalidFileNameChars())
+            value = value.Replace(invalid.ToString(), "");
+        return value.Replace(" ", "_").Replace("ú", "u").Replace("ê", "e").Replace("í", "i");
+    }
+
+    private static Color PlanetColor(string name)
+    {
+        switch (name)
+        {
+            case "Mercúrio": return new Color(0.48f, 0.45f, 0.42f);
+            case "Vênus": return new Color(0.78f, 0.58f, 0.34f);
+            case "Terra": return new Color(0.10f, 0.34f, 0.72f);
+            case "Marte": return new Color(0.68f, 0.24f, 0.13f);
+            case "Júpiter": return new Color(0.72f, 0.48f, 0.28f);
+            case "Saturno": return new Color(0.76f, 0.66f, 0.46f);
+            case "Urano": return new Color(0.35f, 0.72f, 0.78f);
+            case "Netuno": return new Color(0.12f, 0.27f, 0.72f);
+            default: return new Color(0.62f, 0.60f, 0.58f);
+        }
     }
 
     private static void EnsureFolder(string path)
