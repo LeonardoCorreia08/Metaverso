@@ -129,12 +129,14 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         GameObject sun = CreateSphere("Sol", Vector3.zero, 92f, sunMaterial, world.transform);
         Light sunLight = new GameObject("Luz do Sol").AddComponent<Light>();
         sunLight.transform.SetParent(world.transform, false);
-        sunLight.type = LightType.Point;
-        sunLight.color = new Color(1f, 0.77f, 0.52f);
-        // A Terra está a 560 unidades do Sol. 18.000 lm era insuficiente nessa escala
-        // e deixava a superfície dos planetas quase preta.
-        sunLight.intensity = 3.8e11f;
-        sunLight.range = 8500f;
+        // A escala orbital usa centenas/milhares de unidades. Uma Point Light
+        // perde intensidade com o quadrado da distância e deixava os planetas escuros.
+        // A luz direcional representa os raios quase paralelos do Sol neste sistema.
+        sunLight.type = LightType.Directional;
+        sunLight.color = new Color(1f, 0.94f, 0.82f);
+        sunLight.intensity = 1.35f;
+        Vector3 sunlightDirection = new Vector3(-0.9510565f, 0f, 0.3090170f);
+        sunLight.transform.rotation = Quaternion.LookRotation(sunlightDirection, Vector3.up);
         sunLight.shadows = LightShadows.None;
 
         CreatePlanet(world.transform, "Mercúrio", 210f, -18f, 14f, new Color(0.45f, 0.43f, 0.41f), orbitMaterial);
