@@ -16,7 +16,7 @@ Projeto Unity de exploração espacial com Sistema Solar, ambiente interno da IS
 
 ## Correção visual do Sistema Solar e fundo espacial
 
-Depois de extrair o projeto, importe também o pacote **Metaverso_Skybox_Estelar.zip** na raiz do projeto, mesclando a pasta `Assets`. Ele contém as seis faces reais do céu estrelado e preserva os arquivos `.meta`.
+O pacote complementar **Metaverso_Recursos_Completos.zip** contém também as seis faces reais do céu estrelado, além da nave cargueira e do modelo da ISS. Extraia-o na raiz do projeto e mescle a pasta `Assets`, preservando todos os arquivos `.meta`.
 
 No Unity Editor, execute:
 
