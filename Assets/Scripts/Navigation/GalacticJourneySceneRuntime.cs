@@ -430,7 +430,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         return line;
     }
 
-    private static Material MakeMaterial(string key, Color color, bool unlit, bool emission = false)
+    internal static Material MakeMaterial(string key, Color color, bool unlit, bool emission = false)
     {
         // O projeto Metaverso usa URP High Fidelity (GraphicsSettings/QualitySettings).
         // Não use shaders HDRP aqui: eles aparecem em magenta sob URP.
