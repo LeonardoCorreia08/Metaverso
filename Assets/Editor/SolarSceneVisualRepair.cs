@@ -118,7 +118,7 @@ public static class SolarSceneVisualRepair
     private static void ConfigurePlanetRenderer(MeshRenderer renderer, string objectName)
     {
         bool isSun = string.Equals(objectName, "Sol", StringComparison.OrdinalIgnoreCase);
-        string shaderName = isSun ? "HDRP/Unlit" : "HDRP/Lit";
+        string shaderName = isSun ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit";
         Shader shader = Shader.Find(shaderName);
         if (shader == null)
             shader = Shader.Find(isSun ? "Unlit/Color" : "Standard");
