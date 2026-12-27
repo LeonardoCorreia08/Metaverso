@@ -14,6 +14,19 @@ Projeto Unity de exploração espacial com Sistema Solar, ambiente interno da IS
 3. Extraia o ZIP em uma pasta local.
 4. Para completar os modelos externos, também importe o pacote complementar de recursos descrito abaixo.
 
+## Correção visual do Sistema Solar e fundo espacial
+
+O pacote complementar **Metaverso_Recursos_Completos.zip** contém também as seis faces reais do céu estrelado, além da nave cargueira e do modelo da ISS. Extraia-o na raiz do projeto e mescle a pasta `Assets`, preservando todos os arquivos `.meta`.
+
+No Unity Editor, execute:
+
+1. **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado**. Isso substitui os oito componentes `SpriteRenderer` dos planetas/satélite por malhas esféricas 3D, preservando os objetos, as transformações e os scripts de órbita.
+2. **Metaverso → Criar 3ª cena — viagem galáctica**. A terceira cena é gerada como `Assets/Scenes/ViagemGalactica.unity` e adicionada às Build Settings.
+
+Se a barra inferior do Unity mostrar o aviso de recursos do TextMesh Pro ausentes, execute **Window → TextMesh Pro → Import TMP Essential Resources**. Isso resolve o aviso de recursos TMP, que é independente dos planetas e do fundo espacial.
+
+O projeto está usando HDRP; os materiais criados por esses comandos são adaptados para HDRP. As cores de base servem como fallback. Para texturas detalhadas, o Editor procura os mapas reais nos caminhos originais do pacote (por exemplo, `Assets/Textures/Planets/Earth/2k_earth_daymap.jpg`, `Assets/Textures/Planets/Jupiter/2k_jupiter.jpg`, `Assets/Textures/Saturn/2k_saturn.jpg` e `Assets/Textures/Sun/2k_sun.jpg`). O ZIP `Sistema-Solar` enviado contém ponteiros Git LFS de 131 bytes nesses caminhos, não as imagens. Baixe os mapas completos na página oficial do [Solar System Scope](https://www.solarsystemscope.com/textures/) (licença CC BY 4.0), mantendo os nomes e as pastas; depois execute novamente o comando de correção visual.
+
 ## Recursos externos necessários
 
 Os arquivos binários grandes ficam fora do histórico Git para evitar aumentar excessivamente o repositório. Para esta distribuição, use o arquivo **`Metaverso_Recursos_Completos.zip`** (entregue separadamente do ZIP do repositório). Ele reúne os recursos necessários. O pacote complementar contém:
