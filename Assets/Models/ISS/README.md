@@ -56,3 +56,8 @@ A missão tem duas fases: decolagem da ISS até Plutão e, depois, voo pilotado 
 Controles: W acelera, S freia, Shift/Espaço ativa turbo, A/D vira, R/F inclina, Q/E rola. Clique na janela Game para capturar o mouse e pressione Esc para liberá-lo.
 
 A cena é criada localmente pelo Editor e precisa ser testada no Unity 6.3 antes de ser considerada validada ou enviada para distribuição.
+
+
+## Referência de mecânicas de voo
+
+A mecânica de aceleração, frenagem, rotação e câmera de perseguição foi planejada tendo como referência conceitual o repositório público [vnario/Unity3D-Scripts](https://github.com/vnario/Unity3D-Scripts). Os scripts `GalacticFlightController` e `GalacticFlightCamera` desta aplicação foram escritos para o Metaverso, mantendo os controles e a navegação necessários para a missão Plutão → Sol.
