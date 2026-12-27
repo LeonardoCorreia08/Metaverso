@@ -592,7 +592,7 @@ public static class GalacticShuttleFactory
         if (AssetDatabase.IsValidFolder(path))
             return;
 
-        string parent = System.IO.Path.GetDirectoryName(path)?.Replace("\\\\", "/");
+        string parent = System.IO.Path.GetDirectoryName(path)?.Replace('\\\\', '/');
         string folder = System.IO.Path.GetFileName(path);
 
         if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
