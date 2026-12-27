@@ -61,7 +61,22 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 
     private void EnsureWorld()
     {
-        if (building || transform.Find(GeneratedRootName) != null)
+        if (building)
+            return;
+
+        // Atualiza também um fundo já existente após mudança de shader/pipeline.
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+        {
+            if (transform.Find(GeneratedRootName) != null)
+            {
+                SpaceEnvironmentBuilder.CreateStarfieldCube(
+                    "Fundo Estrelado — Viagem Galáctica", 9000f, "ViagemGalactica");
+                return;
+            }
+        }
+#endif
+        if (transform.Find(GeneratedRootName) != null)
             return;
 
         building = true;
