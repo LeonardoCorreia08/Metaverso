@@ -1,47 +1,40 @@
 # Metaverso
 
-Projeto Unity de exploração espacial com Sistema Solar, estação espacial ISS e missão de viagem galáctica.
+Projeto Unity de exploração espacial com Sistema Solar, estação espacial ISS e missão galáctica.
 
 ## Versão oficial única
 
-A única versão de desenvolvimento e distribuição é a branch **`main`** deste repositório. Não use ZIPs de branches de correção ou versões antigas.
+A única versão oficial é a branch `main` deste repositório.
 
 - Unity: **6000.3.6f1**
 - Renderização: **HDRP**
-- Pastas centrais: `Assets/`, `Packages/` e `ProjectSettings/`
+- Projeto completo: `Assets/`, `Packages/` e `ProjectSettings/`
 
-## Instalação
+## Download único
 
-A distribuição completa acompanha um instalador único chamado **Metaverso_Instalador_Unico.zip**.
+Use o arquivo **Metaverso_Instalador_Unico.zip**. Ele baixa a branch atual `main` e integra os recursos grandes (nave, ISS e fundo estrelado). Não use ZIPs de branches antigas nem pacotes de recursos separados.
 
-1. Extraia o instalador.
-2. Execute `Instalar_Metaverso.bat`.
-3. O instalador baixa a versão oficial da branch `main`, incorpora os modelos e recursos complementares e monta a pasta `Metaverso`.
-4. Abra essa pasta pelo Unity Hub, usando Unity 6000.3.6f1.
+Depois de extrair o instalador:
 
-O instalador precisa de conexão com a internet para buscar o código da branch `main`. Os modelos grandes já acompanham o instalador e não precisam ser baixados separadamente.
+1. Execute `Instalar_Metaverso.bat`.
+2. Aguarde a instalação terminar.
+3. Abra a pasta `Metaverso` pelo Unity Hub com Unity **6000.3.6f1**.
 
-## Configuração automática na primeira abertura
+## As três cenas já estão no projeto
 
-Com os recursos instalados, o primeiro carregamento do projeto no Unity executa automaticamente:
+Os três arquivos estão na pasta `Assets/Scenes` e registrados nas Build Settings:
 
-- Conversão dos oito planetas/satélite que estavam em `SpriteRenderer` para esferas 3D com `MeshFilter` e `MeshRenderer`.
-- Criação dos materiais compatíveis com HDRP.
-- Configuração do fundo espacial estrelado com seis faces de textura.
-- Geração da terceira cena `Assets/Scenes/ViagemGalactica.unity`.
-- Inclusão da terceira cena nas Build Settings.
+1. `sistemasolar.unity` — Sistema Solar.
+2. `ISS.unity` — interior da estação espacial.
+3. `ViagemGalactica.unity` — missão no módulo espacial, saindo da região da Terra, seguindo até Plutão e retornando em direção ao Sol.
 
-A configuração automática preserva os objetos, as posições, os scripts de rotação/translação e as trilhas já existentes no Sistema Solar.
+**A terceira cena não precisa ser criada por um menu.** Ela já existe como arquivo no repositório. Ao abri-la no Unity Editor, o componente `GalacticJourneySceneRuntime` monta e salva automaticamente a hierarquia 3D: Sol, oito planetas, Plutão, Lua, órbitas, anéis de Saturno, ISS de partida, módulo de voo, rota, cinturão de asteroides, estrelas e câmera de perseguição.
 
-Se a configuração automática não for executada, os comandos manuais estão disponíveis no menu **Metaverso**:
-- **Corrigir Sistema Solar: planetas 3D + fundo estrelado**
-- **Criar 3ª cena — viagem galáctica**
+## Sistema Solar 3D e ambiente
 
-## Cenas do projeto
+A ferramenta **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado** converte os objetos planetários que estavam com `SpriteRenderer` em esferas 3D e configura o céu estrelado HDRP. O fundo da terceira cena usa as seis faces do pacote Real Stars Skybox; também há partículas de estrelas como complemento.
 
-- `Assets/Scenes/sistemasolar.unity`: Sistema Solar com oito planetas e órbitas visuais.
-- `Assets/Scenes/ISS.unity`: ambiente interno explorável da estação espacial.
-- `Assets/Scenes/ViagemGalactica.unity`: módulo espacial, rota de Plutão ao Sol e fundo estrelado; criada automaticamente na primeira abertura.
+Os materiais procuram texturas reais quando disponíveis. O ZIP original `Sistema-Solar` enviado anteriormente continha ponteiros Git LFS de 131 bytes em parte dos mapas de superfície, em vez das imagens. Nesses casos, são usadas cores HDRP de base até que os mapas reais sejam instalados.
 
 ## Controles da missão galáctica
 
@@ -58,15 +51,9 @@ Se a configuração automática não for executada, os comandos manuais estão d
 
 A missão tem duas fases: aproximação de Plutão e, em seguida, viagem em direção ao Sol.
 
-## Navegação
+## Navegação entre cenas
 
-Na cena do Sistema Solar, use **VISITAR ESTAÇÃO**. Dentro da ISS, use **EMBARCAR NO MÓDULO**. Na cena galáctica, use **VOLTAR À ESTAÇÃO**.
-
-## Recursos e arquivos .meta
-
-O instalador preserva os arquivos `.meta` do modelo NASA da ISS, nave cargueira e imagens do fundo estrelado. Não apague nem regenere esses arquivos: os GUIDs mantêm as referências do Unity.
-
-Os mapas de superfície planetária detalhados do pacote `Sistema-Solar` original vieram como ponteiros Git LFS, e não como imagens. Sem esses mapas, os materiais HDRP exibem cores-base de fallback; a geometria 3D, o fundo estrelado e a terceira cena continuam disponíveis.
+No Sistema Solar, use **VISITAR ESTAÇÃO**. Dentro da ISS, use **EMBARCAR NO MÓDULO**. Na cena galáctica, use **VOLTAR À ESTAÇÃO**.
 
 ## TextMesh Pro
 
@@ -74,4 +61,4 @@ Se o Unity exibir o aviso de recursos essenciais ausentes, execute **Window → 
 
 ## Validação
 
-O código e os recursos estão integrados na branch `main). A configuração inicial gera os objetos e a terceira cena no Editor. A validação visual final deve ser conferida no Unity 6000.3.6f1.
+Os arquivos da terceira cena e das Build Settings estão versionados na `main`. A montagem da hierarquia 3D ocorre ao abrir a cena no Unity Editor. A validação visual final deve ser conferida no Unity 6000.3.6f1.
