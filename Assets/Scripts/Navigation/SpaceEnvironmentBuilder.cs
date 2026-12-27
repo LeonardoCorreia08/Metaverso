@@ -40,7 +40,8 @@ public static class SpaceEnvironmentBuilder
             "Assets/Models/Journey/StarfieldCube_" + safeKey + ".asset",
             halfSize);
 
-        Shader shader = Shader.Find("HDRP/Unlit");
+        // O projeto está no URP High Fidelity. Shader HDRP renderiza magenta no URP.
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
         if (shader == null)
             shader = Shader.Find("Unlit/Texture");
         if (shader == null)
@@ -80,11 +81,13 @@ public static class SpaceEnvironmentBuilder
                 material.SetColor("_BaseColor", Color.white);
             if (material.HasProperty("_Color"))
                 material.SetColor("_Color", Color.white);
+            // O skybox é uma malha vista de dentro: desativa o back-face culling no URP.
+            if (material.HasProperty("_Cull"))
+                material.SetFloat("_Cull", 0f);
             if (material.HasProperty("_CullMode"))
                 material.SetFloat("_CullMode", 0f);
             if (material.HasProperty("_DoubleSidedEnable"))
                 material.SetFloat("_DoubleSidedEnable", 1f);
-
             material.doubleSidedGI = true;
             material.renderQueue = (int)RenderQueue.Geometry;
             EditorUtility.SetDirty(material);
