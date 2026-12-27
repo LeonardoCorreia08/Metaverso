@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System;
-using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,7 +13,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 internal static class MetaversoFirstLaunchSetup
 {
-    private const string SetupKey = "Metaverso.FirstLaunchSetup.V1.Completed";
+    private static string SetupKey => "Metaverso.FirstLaunchSetup.V1.Completed." + Application.dataPath;
     private const string SolarScenePath = "Assets/Scenes/sistemasolar.unity";
     private const string TravelScenePath = "Assets/Scenes/ViagemGalactica.unity";
     private const string ShipPath = "Assets/Cargo Ship/Space_Cargo_Ship_FBX.fbx";
@@ -42,12 +41,19 @@ internal static class MetaversoFirstLaunchSetup
         if (EditorPrefs.GetBool(SetupKey, false))
             return;
 
-        if (!File.Exists(SolarScenePath) || !File.Exists(ShipPath))
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SolarScenePath) == null ||
+            AssetDatabase.LoadAssetAtPath<GameObject>(ShipPath) == null)
             return;
+
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TravelScenePath) != null)
+        {
+            EditorPrefs.SetBool(SetupKey, true);
+            return;
+        }
 
         foreach (string face in RequiredSkyFaces)
         {
-            if (!File.Exists(Path.Combine(SkyboxFolder, face)))
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(SkyboxFolder + "/" + face) == null)
                 return;
         }
 
@@ -61,12 +67,12 @@ internal static class MetaversoFirstLaunchSetup
 
             SolarSceneVisualRepair.ApplyVisualRepair();
 
-            if (!File.Exists(TravelScenePath))
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TravelScenePath) == null)
                 GalacticJourneySceneBuilder.BuildScene();
 
             AssetDatabase.Refresh();
 
-            if (File.Exists(TravelScenePath))
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TravelScenePath) != null)
             {
                 EditorPrefs.SetBool(SetupKey, true);
                 Debug.Log("[Metaverso] Configuração inicial concluída. A cena ViagemGalactica.unity foi criada.");
