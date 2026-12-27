@@ -502,7 +502,7 @@ public static class GalacticJourneySceneBuilder
         camera.backgroundColor = new Color(0.004f, 0.010f, 0.035f);
         camera.fieldOfView = 68f;
         camera.nearClipPlane = 0.2f;
-        camera.farClipPlane = 12000f;
+        camera.farClipPlane = 30000f;
 
         cameraObject.AddComponent<AudioListener>();
         var follow = cameraObject.AddComponent<GalacticFlightCamera>();
