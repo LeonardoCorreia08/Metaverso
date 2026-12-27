@@ -25,7 +25,7 @@ No Unity Editor, execute:
 
 Se a barra inferior do Unity mostrar o aviso de recursos do TextMesh Pro ausentes, execute **Window → TextMesh Pro → Import TMP Essential Resources**. Isso resolve o aviso de recursos TMP, que é independente dos planetas e do fundo espacial.
 
-O projeto está usando HDRP; os materiais criados por esses comandos são adaptados para HDRP. As cores de base servem como fallback. Os mapas de superfície originais do ZIP `Sistema-Solar` vieram como ponteiros Git LFS, então as texturas detalhadas de cada planeta ainda precisam ser importadas como arquivos de imagem reais para substituir as cores provisórias.
+O projeto está usando HDRP; os materiais criados por esses comandos são adaptados para HDRP. As cores de base servem como fallback. Para texturas detalhadas, o Editor procura os mapas reais nos caminhos originais do pacote (por exemplo, `Assets/Textures/Planets/Earth/2k_earth_daymap.jpg`, `Assets/Textures/Planets/Jupiter/2k_jupiter.jpg`, `Assets/Textures/Saturn/2k_saturn.jpg` e `Assets/Textures/Sun/2k_sun.jpg`). O ZIP `Sistema-Solar` enviado contém ponteiros Git LFS de 131 bytes nesses caminhos, não as imagens. Baixe os mapas completos na página oficial do [Solar System Scope](https://www.solarsystemscope.com/textures/) (licença CC BY 4.0), mantendo os nomes e as pastas; depois execute novamente o comando de correção visual.
 
 ## Recursos externos necessários
 
