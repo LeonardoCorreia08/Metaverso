@@ -1,0 +1,1 @@
+Temporary trigger: rebuild the Unity package with the detailed custom-mesh Galactic Shuttle.
