@@ -16,7 +16,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 {
     private const string GeneratedRootName = "CENA 3 — Mundo Galáctico";
 
-    private const int CurrentGeneratedVersion = 4;
+    private const int CurrentGeneratedVersion = 5;
 
     [Header("Escala da missão")]
     [SerializeField] private float earthOrbit = 560f;
@@ -131,7 +131,9 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         sunLight.transform.SetParent(world.transform, false);
         sunLight.type = LightType.Point;
         sunLight.color = new Color(1f, 0.77f, 0.52f);
-        sunLight.intensity = 18000f;
+        // A Terra está a 560 unidades do Sol. 18.000 lm era insuficiente nessa escala
+        // e deixava a superfície dos planetas quase preta.
+        sunLight.intensity = 3.8e11f;
         sunLight.range = 8500f;
         sunLight.shadows = LightShadows.None;
 
@@ -641,6 +643,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
             material.SetColor("_Color", Color.white);
 
         EditorUtility.SetDirty(material);
+        Debug.Log("[Viagem Galáctica] Textura aplicada: " + filename + " -> " + material.name);
 #endif
     }
 
