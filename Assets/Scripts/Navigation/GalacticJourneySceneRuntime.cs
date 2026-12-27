@@ -16,9 +16,12 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 {
     private const string GeneratedRootName = "CENA 3 — Mundo Galáctico";
 
+    private const int CurrentGeneratedVersion = 2;
+
     [Header("Escala da missão")]
     [SerializeField] private float earthOrbit = 560f;
     [SerializeField] private float plutoOrbit = 3400f;
+    [SerializeField, HideInInspector] private int generatedVersion;
 
     private bool building;
 
@@ -64,25 +67,44 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         if (building)
             return;
 
-        // Atualiza também um fundo já existente após mudança de shader/pipeline.
-#if UNITY_EDITOR
-        if (!Application.isPlaying)
+        Transform existingWorld = transform.Find(GeneratedRootName);
+
+        // Migração única: remove os objetos criados com os shaders antigos
+        // e reconstrói a cena com materiais compatíveis com URP High Fidelity.
+        if (existingWorld != null && generatedVersion < CurrentGeneratedVersion)
         {
-            if (transform.Find(GeneratedRootName) != null)
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+                UnityEngine.Object.DestroyImmediate(existingWorld.gameObject);
+            else
+                UnityEngine.Object.Destroy(existingWorld.gameObject);
+#else
+            UnityEngine.Object.Destroy(existingWorld.gameObject);
+#endif
+            existingWorld = null;
+        }
+
+        if (existingWorld != null)
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
             {
                 SpaceEnvironmentBuilder.CreateStarfieldCube(
                     "Fundo Estrelado — Viagem Galáctica", 9000f, "ViagemGalactica");
-                return;
             }
-        }
 #endif
-        if (transform.Find(GeneratedRootName) != null)
             return;
+        }
 
         building = true;
         try
         {
             BuildWorld();
+            generatedVersion = CurrentGeneratedVersion;
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+                EditorUtility.SetDirty(this);
+#endif
         }
         finally
         {
