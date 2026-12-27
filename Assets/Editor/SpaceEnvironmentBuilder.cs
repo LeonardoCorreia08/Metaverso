@@ -168,16 +168,19 @@ internal static class SpaceEnvironmentBuilder
             uvs[start + 1] = new Vector2(0f, 1f);
             uvs[start + 2] = new Vector2(1f, 1f);
             uvs[start + 3] = new Vector2(1f, 0f);
+        }
 
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        for (int face = 0; face < 6; face++)
+        {
+            int start = face * 4;
             mesh.SetTriangles(new[]
             {
                 start, start + 1, start + 2,
                 start, start + 2, start + 3
             }, face);
         }
-
-        mesh.vertices = vertices;
-        mesh.uv = uvs;
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         EditorUtility.SetDirty(mesh);
