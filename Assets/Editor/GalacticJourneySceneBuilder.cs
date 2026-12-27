@@ -55,7 +55,6 @@ public static class GalacticJourneySceneBuilder
         EnsureFolder("Assets/Materials/Journey");
         EnsureFolder("Assets/Models/Journey");
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        scene.name = "ViagemGalactica";
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.055f, 0.075f, 0.12f);
