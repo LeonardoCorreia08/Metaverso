@@ -182,16 +182,16 @@ public static class SolarSceneVisualRepair
     {
         switch (objectName)
         {
-            case "Mercurio": return "Assets/Textures/Planets/2k_mercury.jpg";
-            case "Venus": return "Assets/Textures/Planets/2k_venus_surface.jpg";
+            case "Mercurio": return "Assets/Textures/Planets/Mercury/2k_mercury.jpg";
+            case "Venus": return "Assets/Textures/Planets/Venus/2k_venus_surface.jpg";
             case "terra":
-            case "Earth": return "Assets/Textures/Planets/2k_earth_daymap.jpg";
-            case "Marte": return "Assets/Textures/Planets/2k_mars.jpg";
-            case "Jupiter": return "Assets/Textures/Planets/2k_jupiter.jpg";
-            case "Saturn_01": return "Assets/Textures/Planets/2k_saturn.jpg";
-            case "Urano": return "Assets/Textures/Planets/2k_uranus.jpg";
-            case "Neptune": return "Assets/Textures/Planets/2k_neptune.jpg";
-            case "lua": return "Assets/Textures/Planets/2k_moon.jpg";
+            case "Earth": return "Assets/Textures/Planets/Earth/2k_earth_daymap.jpg";
+            case "Marte": return "Assets/Textures/Planets/Mars/2k_mars.jpg";
+            case "Jupiter": return "Assets/Textures/Planets/Jupiter/2k_jupiter.jpg";
+            case "Saturn_01": return "Assets/Textures/Planets/Saturn/2k_saturn.jpg";
+            case "Urano": return "Assets/Textures/Planets/Uranus/2k_uranus.jpg";
+            case "Neptune": return "Assets/Textures/Planets/Neptune/2k_neptune.jpg";
+            case "lua": return "Assets/Textures/Satellites/Moon/2k_moon.jpg";
             case "Sol": return "Assets/Textures/Sun/2k_sun.jpg";
             default: return string.Empty;
         }
