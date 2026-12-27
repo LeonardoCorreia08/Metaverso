@@ -82,7 +82,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 
         Material orbitMaterial = MakeMaterial("Orbit_Magenta", new Color(0.82f, 0.12f, 1f), true);
         Material routeMaterial = MakeMaterial("Route_Cyan", new Color(0.16f, 0.82f, 1f), true);
-        Material sunMaterial = MakeMaterial("Sun_Emissive", new Color(1f, 0.55f, 0.10f), true, true);
+        Material sunMaterial = MakeMaterial("Sun_Emissive", new Color(1f, 0.55f, 0.10f), false, true);
         Material rockMaterial = MakeMaterial("Asteroid_Rock", new Color(0.25f, 0.28f, 0.34f), false);
 
         GameObject sun = CreateSphere("Sol", Vector3.zero, 92f, sunMaterial, world.transform);
@@ -404,9 +404,15 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 
     private static Material MakeMaterial(string key, Color color, bool unlit, bool emission = false)
     {
-        string shaderName = unlit ? "HDRP/Unlit" : "HDRP/Lit";
+        // O projeto Metaverso usa URP High Fidelity (GraphicsSettings/QualitySettings).
+        // Não use shaders HDRP aqui: eles aparecem em magenta sob URP.
+        string shaderName = unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit";
         Shader shader = Shader.Find(shaderName);
-        if (shader == null) shader = Shader.Find(unlit ? "Unlit/Color" : "Standard");
+        if (shader == null)
+            shader = Shader.Find(unlit ? "Unlit/Color" : "Standard");
+        if (shader == null)
+            throw new InvalidOperationException("Shader compatível não encontrado: " + shaderName);
+
 #if UNITY_EDITOR
         string folder = "Assets/Materials/GalacticJourney";
         EnsureFolder(folder);
@@ -417,16 +423,19 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
             material = new Material(shader) { name = key };
             AssetDatabase.CreateAsset(material, path);
         }
+        else if (material.shader != shader)
+        {
+            material.shader = shader;
+        }
 #else
         Material material = new Material(shader) { name = key };
 #endif
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
-        if (material.HasProperty("_UnlitColor")) material.SetColor("_UnlitColor", color);
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", null);
         if (material.HasProperty("_Color")) material.SetColor("_Color", color);
         if (emission)
         {
             material.EnableKeyword("_EMISSION");
-            if (material.HasProperty("_EmissiveColor")) material.SetColor("_EmissiveColor", color * 3.2f);
             if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", color * 3.2f);
         }
 #if UNITY_EDITOR
