@@ -122,6 +122,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         Material sunMaterial = MakeMaterial("Sun_Emissive", new Color(1f, 0.55f, 0.10f), false, true);
         Material rockMaterial = MakeMaterial("Asteroid_Rock", new Color(0.25f, 0.28f, 0.34f), false);
 
+        TryApplyTexture(sunMaterial, "2k_sun.jpg");
         GameObject sun = CreateSphere("Sol", Vector3.zero, 92f, sunMaterial, world.transform);
         Light sunLight = new GameObject("Luz do Sol").AddComponent<Light>();
         sunLight.transform.SetParent(world.transform, false);
@@ -142,8 +143,11 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         CreatePlanet(world.transform, "Netuno", 2920f, -92f, 34f, new Color(0.15f, 0.29f, 0.82f), orbitMaterial);
         Transform pluto = CreatePlanet(world.transform, "Plutão", plutoOrbit, 202f, 12f, new Color(0.62f, 0.54f, 0.48f), orbitMaterial);
 
+        Material moonMaterial = MakeMaterial(
+            "Moon_Surface", new Color(0.60f, 0.62f, 0.66f), false);
+        TryApplyTexture(moonMaterial, "2k_moon.jpg");
         CreateSphere("Lua", earth.position + new Vector3(34f, 12f, 24f), 9f,
-            MakeMaterial("Moon_Surface", new Color(0.60f, 0.62f, 0.66f), false), world.transform);
+            moonMaterial, world.transform);
 
         CreateProceduralISS(earth.position + new Vector3(-35f, 18f, -24f), world.transform);
         Vector3 directionToPluto = (pluto.position - earth.position).normalized;
