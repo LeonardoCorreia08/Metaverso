@@ -1,0 +1,88 @@
+name: Build Sistema Solar Unity Package
+
+on:
+  push:
+    branches:
+      - build/solar-system-textures-package-20261227
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble Unity package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p package/Assets/Textures/Planets/{Mercury,Venus,Earth,Mars,Jupiter,Saturn,Uranus,Neptune}
+          mkdir -p package/Assets/Textures/Sun
+          mkdir -p package/Assets/Textures/Satellites/Moon
+          mkdir -p package/Assets/Scripts/Navigation
+
+          files=(
+            "Assets/Textures/Planets/Mercury/2k_mercury.jpg"
+            "Assets/Textures/Planets/Venus/2k_venus_surface.jpg"
+            "Assets/Textures/Planets/Earth/2k_earth_daymap.jpg"
+            "Assets/Textures/Planets/Mars/2k_mars.jpg"
+            "Assets/Textures/Planets/Jupiter/2k_jupiter.jpg"
+            "Assets/Textures/Planets/Saturn/2k_saturn.jpg"
+            "Assets/Textures/Planets/Uranus/2k_uranus.jpg"
+            "Assets/Textures/Planets/Neptune/2k_neptune.jpg"
+            "Assets/Textures/Sun/2k_sun.jpg"
+            "Assets/Textures/Satellites/Moon/2k_moon.jpg"
+            "Assets/Scripts/Navigation/GalacticJourneySceneRuntime.cs"
+          )
+
+          for file in "${files[@]}"; do
+            test -s "$file"
+            if head -c 100 "$file" | grep -q "version https://git-lfs.github.com/spec/v1"; then
+              echo "Git LFS pointer detected: $file"
+              exit 1
+            fi
+            mkdir -p "package/$(dirname "$file")"
+            cp "$file" "package/$file"
+          done
+
+          cat > package/LEIA-ANTES-DE-INSTALAR.txt <<'EOF'
+          PACOTE UNITY — SISTEMA SOLAR
+
+          Conteudo:
+          - 10 texturas reais JPEG do Sistema Solar
+          - GalacticJourneySceneRuntime.cs (versao 3, conforme a branch main)
+
+          INSTALACAO:
+          1. Feche ou deixe o Unity aberto aguardando a importacao.
+          2. Extraia a pasta Assets deste ZIP diretamente na raiz do projeto Unity.
+          3. Quando o Windows perguntar, mescle as pastas.
+          4. NAO substitua nem apague arquivos .meta existentes.
+          5. No Unity, aguarde a importacao e abra:
+             Assets/Scenes/ViagemGalactica.unity
+
+          Os arquivos .meta foram intencionalmente omitidos para preservar os GUIDs
+          existentes no projeto. Se o Unity criar .meta para algum arquivo que ainda
+          nao possua um, deixe o Unity gerar esse arquivo.
+
+          CREDITO DAS TEXTURAS:
+          Solar System Scope — licenca Creative Commons Attribution 4.0 (CC BY 4.0).
+          Atribuicao: Solar System Scope.
+          EOF
+
+          cd package
+          zip -qr ../Sistema-Solar-Unity-Pacote.zip Assets LEIA-ANTES-DE-INSTALAR.txt
+          unzip -t ../Sistema-Solar-Unity-Pacote.zip
+          cd ..
+          ls -lh Sistema-Solar-Unity-Pacote.zip
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sistema-Solar-Unity-Pacote
+          path: Sistema-Solar-Unity-Pacote.zip
+          if-no-files-found: error
+          retention-days: 1
