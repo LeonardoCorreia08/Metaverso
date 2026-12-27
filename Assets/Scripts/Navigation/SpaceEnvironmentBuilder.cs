@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-internal static class SpaceEnvironmentBuilder
+public static class SpaceEnvironmentBuilder
 {
     private const string SkyboxFolder = "Assets/Real Stars Skybox/StarSkybox04";
     private static readonly string[] FaceFiles =
