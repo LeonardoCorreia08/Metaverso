@@ -164,7 +164,6 @@ public static class GalacticJourneySceneBuilder
             earth.position + new Vector3(0f, 28f, 22f),
             6f,
             CreateMaterial(
-                CreateMaterial(
                 "Assets/Materials/Journey/Moon_Surface_HDRP.mat",
                 "Universal Render Pipeline/Lit",
                 new Color(0.58f, 0.60f, 0.64f),
