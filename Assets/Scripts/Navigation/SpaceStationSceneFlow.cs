@@ -3,13 +3,14 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR;
 
 /// <summary>
-/// Navegação entre o sistema solar e o interior da ISS.
-/// O controlador persiste durante as trocas de cena.
+/// Navegação entre Sistema Solar, interior da ISS e missão de exploração galáctica.
+/// Persiste durante as trocas de cena.
 /// </summary>
 public sealed class SpaceStationSceneFlow : MonoBehaviour
 {
     private const string SolarScene = "sistemasolar";
     private const string StationScene = "ISS";
+    private const string TravelScene = "ViagemGalactica";
 
     private static SpaceStationSceneFlow instance;
     private GUIStyle buttonStyle;
@@ -57,39 +58,55 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
 
     private void OnGUI()
     {
-        // Interface desktop provisória. A interface VR será criada em Canvas
-        // World Space com interações XR, sem depender de IMGUI.
+        // Interface desktop provisória. A versão VR usará Canvas World Space e XR.
         if (XRSettings.isDeviceActive) return;
 
         string scene = SceneManager.GetActiveScene().name;
-        if (scene != SolarScene && scene != StationScene) return;
+        if (scene != SolarScene && scene != StationScene && scene != TravelScene) return;
 
         EnsureStyles();
 
-        const float panelWidth = 236f;
-        const float panelHeight = 112f;
+        float panelHeight = scene == StationScene ? 158f : scene == TravelScene ? 78f : 112f;
+        const float panelWidth = 252f;
         var panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, panelHeight);
 
         GUI.Box(panel, GUIContent.none, panelStyle);
         GUILayout.BeginArea(new Rect(panel.x + 12f, panel.y + 9f, panel.width - 24f, panel.height - 18f));
 
-        GUILayout.Label(scene == SolarScene ? "EXPLORAÇÃO ESPACIAL" : "ESTAÇÃO ESPACIAL ISS", titleStyle);
-
-        if (isLoading)
+        if (scene == SolarScene)
         {
-            GUILayout.Label("Carregando ambiente...", titleStyle);
-        }
-        else if (scene == SolarScene)
-        {
-            if (GUILayout.Button("VISITAR ESTAÇÃO  →", buttonStyle))
+            GUILayout.Label("EXPLORAÇÃO ESPACIAL", titleStyle);
+            if (isLoading)
+                GUILayout.Label("Carregando ambiente...", titleStyle);
+            else if (GUILayout.Button("VISITAR ESTAÇÃO  →", buttonStyle))
                 LoadScene(StationScene);
+        }
+        else if (scene == StationScene)
+        {
+            GUILayout.Label("ESTAÇÃO ESPACIAL ISS", titleStyle);
+            if (isLoading)
+            {
+                GUILayout.Label("Carregando ambiente...", titleStyle);
+            }
+            else
+            {
+                if (GUILayout.Button("EMBARCAR NO MÓDULO  →", buttonStyle))
+                    LoadScene(TravelScene);
+
+                if (GUILayout.Button("←  VOLTAR AO ESPAÇO", buttonStyle))
+                    LoadScene(SolarScene);
+            }
+
+            GUILayout.Label("WASD: mover  •  Mouse: olhar", titleStyle);
+            GUILayout.Label("Shift: cursor  •  Espaço: correr", titleStyle);
         }
         else
         {
-            if (GUILayout.Button("←  VOLTAR AO ESPAÇO", buttonStyle))
-                LoadScene(SolarScene);
-            GUILayout.Label("WASD: mover  •  Mouse: olhar", titleStyle);
-            GUILayout.Label("Shift: cursor  •  Espaço: correr", titleStyle);
+            GUILayout.Label("MISSÃO GALÁCTICA", titleStyle);
+            if (isLoading)
+                GUILayout.Label("Carregando ambiente...", titleStyle);
+            else if (GUILayout.Button("←  VOLTAR À ESTAÇÃO", buttonStyle))
+                LoadScene(StationScene);
         }
 
         GUILayout.EndArea();
@@ -103,7 +120,7 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
         {
             Debug.LogError(
                 $"A cena '{sceneName}' não está nas Build Settings. " +
-                "Verifique Project Settings > Build Profiles > Scene List.");
+                "Se for a viagem galáctica, execute Metaverso > Construir cena de viagem galáctica no Editor.");
             return;
         }
 
@@ -138,7 +155,7 @@ public sealed class SpaceStationSceneFlow : MonoBehaviour
         {
             fontSize = 12,
             fontStyle = FontStyle.Bold,
-            fixedHeight = 38,
+            fixedHeight = 34,
             normal = { textColor = Color.white, background = MakeTexture(new Color(0.08f, 0.32f, 0.55f, 1f)) },
             hover = { textColor = Color.white, background = MakeTexture(new Color(0.12f, 0.43f, 0.70f, 1f)) }
         };
