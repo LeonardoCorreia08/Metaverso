@@ -1,4 +1,7 @@
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 /// <summary>
 /// Malha 3D própria da nave de exploração da missão galáctica.
@@ -34,18 +37,18 @@ public static class GalacticShuttleFactory
         // fuselagem mais comprida, asas varridas e perfil baixo.
         root.transform.localScale = new Vector3(3.8f, 3.8f, 2.5f);
 
-        Material hull = MakeMaterial(
-            "Shuttle_Hull_White", new Color(0.78f, 0.83f, 0.90f), 0.38f, 0.72f);
-        Material silver = MakeMaterial(
-            "Shuttle_Panel_Silver", new Color(0.48f, 0.57f, 0.69f), 0.62f, 0.78f);
-        Material graphite = MakeMaterial(
-            "Shuttle_Dark_Graphite", new Color(0.035f, 0.055f, 0.085f), 0.54f, 0.72f);
-        Material canopy = MakeMaterial(
-            "Shuttle_Canopy_Amber", new Color(0.18f, 0.075f, 0.032f), 0.82f, 0.94f);
-        Material gold = MakeMaterial(
-            "Shuttle_Warning_Gold", new Color(0.95f, 0.47f, 0.12f), 0.48f, 0.62f);
-        Material thruster = MakeMaterial(
-            "Shuttle_Thruster_Blue", new Color(0.10f, 0.42f, 1.0f), 0f, 0.35f, true);
+        Material hull = GalacticJourneySceneRuntime.MakeMaterial(
+            "Shuttle_Hull_White", new Color(0.78f, 0.83f, 0.90f), false);
+        Material silver = GalacticJourneySceneRuntime.MakeMaterial(
+            "Shuttle_Panel_Silver", new Color(0.48f, 0.57f, 0.69f), false);
+        Material graphite = GalacticJourneySceneRuntime.MakeMaterial(
+            "Shuttle_Dark_Graphite", new Color(0.035f, 0.055f, 0.085f), false);
+        Material canopy = GalacticJourneySceneRuntime.MakeMaterial(
+            "Shuttle_Canopy_Amber", new Color(0.18f, 0.075f, 0.032f), false);
+        Material gold = GalacticJourneySceneRuntime.MakeMaterial(
+            "Shuttle_Warning_Gold", new Color(0.95f, 0.47f, 0.12f), false);
+        Material thruster = GalacticJourneySceneRuntime.MakeMaterial(
+            "Shuttle_Thruster_Blue", new Color(0.10f, 0.42f, 1.0f), true, true);
 
         CreatePart(root.transform, "Fuselagem aerodinâmica", BuildFuselage(), hull);
         CreatePart(root.transform, "Asa delta esquerda", BuildWing(-1f), hull);
@@ -103,46 +106,17 @@ public static class GalacticShuttleFactory
         return root;
     }
 
-    private static Material MakeMaterial(
-        string name, Color color, float metallic, float smoothness, bool unlit = false)
-    {
-        string shaderName = unlit
-            ? "Universal Render Pipeline/Unlit"
-            : "Universal Render Pipeline/Lit";
-
-        Shader shader = Shader.Find(shaderName);
-        if (shader == null)
-            shader = Shader.Find(unlit ? "Unlit/Color" : "Standard");
-
-        if (shader == null)
-        {
-            Debug.LogError("[Galactic Shuttle] Shader não encontrado: " + shaderName);
-            return new Material(Shader.Find("Hidden/InternalErrorShader"));
-        }
-
-        Material material = new Material(shader) { name = name };
-
-        if (material.HasProperty("_BaseColor"))
-            material.SetColor("_BaseColor", color);
-        if (material.HasProperty("_Color"))
-            material.SetColor("_Color", color);
-        if (material.HasProperty("_Metallic"))
-            material.SetFloat("_Metallic", metallic);
-        if (material.HasProperty("_Smoothness"))
-            material.SetFloat("_Smoothness", smoothness);
-
-        if (unlit)
-        {
-            if (material.HasProperty("_Surface"))
-                material.SetFloat("_Surface", 0f);
-            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry;
-        }
-
-        return material;
-    }
-
     private static void CreatePart(Transform parent, string partName, Mesh mesh, Material material)
     {
+#if UNITY_EDITOR
+        // Malhas do modelo são assets reais para persistirem ao salvar a cena.
+        const string meshFolder = "Assets/Models/Journey/GalacticShuttle";
+        EnsureFolder(meshFolder);
+        string meshPath = meshFolder + "/" + SafeName(partName) + ".asset";
+        if (AssetDatabase.LoadAssetAtPath<Mesh>(meshPath) != null)
+            AssetDatabase.DeleteAsset(meshPath);
+        AssetDatabase.CreateAsset(mesh, meshPath);
+#endif
         GameObject part = new GameObject(partName);
         part.transform.SetParent(parent, false);
 
@@ -603,4 +577,29 @@ public static class GalacticShuttleFactory
         mesh.RecalculateBounds();
         return mesh;
     }
+
+    private static string SafeName(string value)
+    {
+        return value.Replace(" ", "_")
+            .Replace("ã", "a").Replace("á", "a").Replace("é", "e")
+            .Replace("í", "i").Replace("ó", "o").Replace("ú", "u")
+            .Replace("ç", "c").Replace("—", "_");
+    }
+
+#if UNITY_EDITOR
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path))
+            return;
+
+        string parent = System.IO.Path.GetDirectoryName(path)?.Replace("\\\\", "/");
+        string folder = System.IO.Path.GetFileName(path);
+
+        if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(parent))
+            EnsureFolder(parent);
+
+        if (!string.IsNullOrEmpty(parent) && !AssetDatabase.IsValidFolder(path))
+            AssetDatabase.CreateFolder(parent, folder);
+    }
+#endif
 }
