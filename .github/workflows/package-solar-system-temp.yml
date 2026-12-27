@@ -37,6 +37,7 @@ jobs:
             "Assets/Textures/Sun/2k_sun.jpg"
             "Assets/Textures/Satellites/Moon/2k_moon.jpg"
             "Assets/Scripts/Navigation/GalacticJourneySceneRuntime.cs"
+            "Assets/Scripts/Navigation/GalacticShuttleFactory.cs"
             "Assets/Editor/SolarTextureRepairTool.cs"
           )
 
@@ -55,6 +56,7 @@ jobs:
 
           Conteudo:
           - 10 texturas reais JPEG do Sistema Solar
+          - GalacticShuttleFactory.cs (nave 3D detalhada, malhas próprias)
           - GalacticJourneySceneRuntime.cs (versao 6)
 
           INSTALACAO:
