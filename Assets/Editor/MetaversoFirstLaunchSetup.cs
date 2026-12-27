@@ -41,6 +41,13 @@ internal static class MetaversoFirstLaunchSetup
         if (EditorPrefs.GetBool(SetupKey, false))
             return;
 
+        // A terceira cena já vem no repositório. Não troque a cena aberta pelo usuário.
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TravelScenePath) != null)
+        {
+            EditorPrefs.SetBool(SetupKey, true);
+            return;
+        }
+
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SolarScenePath) == null ||
             AssetDatabase.LoadAssetAtPath<GameObject>(ShipPath) == null)
             return;
