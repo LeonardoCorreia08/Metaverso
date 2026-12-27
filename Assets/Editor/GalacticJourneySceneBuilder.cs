@@ -555,7 +555,6 @@ public static class GalacticJourneySceneBuilder
 
     private static void AddSceneToBuildSettings(string scenePath)
     {
-        string sceneGuid = AssetDatabase.AssetPathToGUID(scenePath);
         var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
 
         bool alreadyAdded = scenes.Exists(entry => entry.path == scenePath);
