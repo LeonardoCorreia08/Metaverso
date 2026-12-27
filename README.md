@@ -34,7 +34,7 @@ Os três arquivos estão na pasta `Assets/Scenes` e registrados nas Build Settin
 
 A ferramenta **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado** converte os objetos planetários que estavam com `SpriteRenderer` em esferas 3D e configura o céu estrelado com shaders URP. O fundo da terceira cena usa as seis faces do pacote Real Stars Skybox; também há partículas de estrelas como complemento.
 
-A configuração gráfica ativa é URP High Fidelity (o projeto também contém pacotes HDRP instalados, mas eles não são o pipeline ativo). Os materiais da cena galáctica e do fundo usam shaders URP. Os materiais procuram texturas reais quando disponíveis. O ZIP original `Sistema-Solar` enviado anteriormente continha ponteiros Git LFS de 131 bytes em parte dos mapas de superfície, em vez das imagens. Nesses casos, são usadas cores URP de base até que os mapas reais sejam instalados.
+A configuração gráfica ativa é URP High Fidelity (o projeto também contém pacotes HDRP instalados, mas eles não são o pipeline ativo). Os materiais das cenas usam shaders URP. Os mapas reais 2K de Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno, Sol e Lua agora estão versionados em `Assets/Textures/`. Os arquivos `.meta` preservam os GUIDs originais dos materiais do projeto e permitem que o Unity associe as imagens automaticamente. As texturas são do Solar System Scope e estão sob licença CC BY 4.0; a atribuição está registrada em `Assets/Textures/SOLAR_TEXTURES_LICENSE.txt`. A cena galáctica reconstrói seus materiais uma única vez quando detecta a nova versão dos recursos.
 
 ## Controles da missão galáctica
 
