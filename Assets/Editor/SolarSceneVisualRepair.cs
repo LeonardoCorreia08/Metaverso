@@ -139,6 +139,8 @@ public static class SolarSceneVisualRepair
         Texture2D surfaceMap = AssetDatabase.LoadAssetAtPath<Texture2D>(GetSurfaceTexturePath(objectName));
         if (surfaceMap != null)
         {
+            if (material.HasProperty("_BaseMap"))
+                material.SetTexture("_BaseMap", surfaceMap);
             if (material.HasProperty("_BaseColorMap"))
                 material.SetTexture("_BaseColorMap", surfaceMap);
             if (material.HasProperty("_UnlitColorMap"))
