@@ -106,7 +106,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         Transform pluto = CreatePlanet(world.transform, "Plutão", plutoOrbit, 202f, 12f, new Color(0.62f, 0.54f, 0.48f), orbitMaterial);
 
         CreateSphere("Lua", earth.position + new Vector3(34f, 12f, 24f), 9f,
-            MakeMaterial("Moon_Surface", new Color(0.60f, 0.62f, 0.66f)), world.transform);
+            MakeMaterial("Moon_Surface", new Color(0.60f, 0.62f, 0.66f), false), world.transform);
 
         CreateProceduralISS(earth.position + new Vector3(-35f, 18f, -24f), world.transform);
         Vector3 directionToPluto = (pluto.position - earth.position).normalized;
@@ -144,7 +144,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
     {
         float radians = angle * Mathf.Deg2Rad;
         Vector3 position = new Vector3(Mathf.Cos(radians) * radius, 0f, Mathf.Sin(radians) * radius);
-        Material material = MakeMaterial("Planet_" + SafeName(name), fallbackColor);
+        Material material = MakeMaterial("Planet_" + SafeName(name), fallbackColor, false);
         TryApplyTexture(material, TextureName(name));
 
         CreateOrbit(parent, radius, orbitMaterial, "Órbita de " + name);
