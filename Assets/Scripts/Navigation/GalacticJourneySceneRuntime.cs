@@ -16,7 +16,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 {
     private const string GeneratedRootName = "CENA 3 — Mundo Galáctico";
 
-    private const int CurrentGeneratedVersion = 2;
+    private const int CurrentGeneratedVersion = 3;
 
     [Header("Escala da missão")]
     [SerializeField] private float earthOrbit = 560f;
