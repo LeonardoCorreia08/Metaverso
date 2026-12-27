@@ -255,6 +255,12 @@ public static class GalacticJourneySceneBuilder
             "OK");
     }
 
+    [MenuItem("Metaverso/Criar 3ª cena — viagem galáctica", priority = 21)]
+    public static void BuildSceneShortcut()
+    {
+        BuildScene();
+    }
+
     private static GameObject CreatePlanet(string name, Vector3 position, float diameter, Material material, Transform parent)
     {
         GameObject planet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
