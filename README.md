@@ -16,7 +16,7 @@ Projeto Unity de exploração espacial com Sistema Solar, ambiente interno da IS
 
 ## Recursos externos necessários
 
-Os arquivos binários grandes ficam fora do histórico Git para evitar aumentar excessivamente o repositório. O pacote complementar deve conter:
+Os arquivos binários grandes ficam fora do histórico Git para evitar aumentar excessivamente o repositório. Para esta distribuição, use o arquivo **`Metaverso_Recursos_Completos.zip`** (entregue separadamente do ZIP do repositório). Ele reúne os recursos necessários. O pacote complementar contém:
 
 - `Assets/Cargo Ship/`: nave cargueira FBX, materiais, texturas, mapas normais e seus arquivos `.meta`.
 - `Assets/Models/ISS/ISS_stationary.glb`: modelo externo da ISS.
