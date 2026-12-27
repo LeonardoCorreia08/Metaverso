@@ -136,6 +136,18 @@ public static class SolarSceneVisualRepair
         }
 
         Color color = PlanetColors[objectName];
+        Texture2D surfaceMap = AssetDatabase.LoadAssetAtPath<Texture2D>(GetSurfaceTexturePath(objectName));
+        if (surfaceMap != null)
+        {
+            if (material.HasProperty("_BaseColorMap"))
+                material.SetTexture("_BaseColorMap", surfaceMap);
+            if (material.HasProperty("_UnlitColorMap"))
+                material.SetTexture("_UnlitColorMap", surfaceMap);
+            if (material.HasProperty("_MainTex"))
+                material.SetTexture("_MainTex", surfaceMap);
+            color = Color.white;
+        }
+
         if (material.HasProperty("_BaseColor"))
             material.SetColor("_BaseColor", color);
         if (material.HasProperty("_UnlitColor"))
@@ -164,6 +176,25 @@ public static class SolarSceneVisualRepair
         renderer.receiveShadows = true;
         EditorUtility.SetDirty(material);
         EditorUtility.SetDirty(renderer);
+    }
+
+    private static string GetSurfaceTexturePath(string objectName)
+    {
+        switch (objectName)
+        {
+            case "Mercurio": return "Assets/Textures/Planets/2k_mercury.jpg";
+            case "Venus": return "Assets/Textures/Planets/2k_venus_surface.jpg";
+            case "terra":
+            case "Earth": return "Assets/Textures/Planets/2k_earth_daymap.jpg";
+            case "Marte": return "Assets/Textures/Planets/2k_mars.jpg";
+            case "Jupiter": return "Assets/Textures/Planets/2k_jupiter.jpg";
+            case "Saturn_01": return "Assets/Textures/Planets/2k_saturn.jpg";
+            case "Urano": return "Assets/Textures/Planets/2k_uranus.jpg";
+            case "Neptune": return "Assets/Textures/Planets/2k_neptune.jpg";
+            case "lua": return "Assets/Textures/Planets/2k_moon.jpg";
+            case "Sol": return "Assets/Textures/Sun/2k_sun.jpg";
+            default: return string.Empty;
+        }
     }
 
     private static Mesh GetUnitySphereMesh()
