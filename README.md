@@ -23,6 +23,8 @@ No Unity Editor, execute:
 1. **Metaverso → Corrigir Sistema Solar: planetas 3D + fundo estrelado**. Isso substitui os oito componentes `SpriteRenderer` dos planetas/satélite por malhas esféricas 3D, preservando os objetos, as transformações e os scripts de órbita.
 2. **Metaverso → Criar 3ª cena — viagem galáctica**. A terceira cena é gerada como `Assets/Scenes/ViagemGalactica.unity` e adicionada às Build Settings.
 
+Se a barra inferior do Unity mostrar o aviso de recursos do TextMesh Pro ausentes, execute **Window → TextMesh Pro → Import TMP Essential Resources**. Isso resolve o aviso de recursos TMP, que é independente dos planetas e do fundo espacial.
+
 O projeto está usando HDRP; os materiais criados por esses comandos são adaptados para HDRP. As cores de base servem como fallback. Os mapas de superfície originais do ZIP `Sistema-Solar` vieram como ponteiros Git LFS, então as texturas detalhadas de cada planeta ainda precisam ser importadas como arquivos de imagem reais para substituir as cores provisórias.
 
 ## Recursos externos necessários
