@@ -16,7 +16,7 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
 {
     private const string GeneratedRootName = "CENA 3 — Mundo Galáctico";
 
-    private const int CurrentGeneratedVersion = 3;
+    private const int CurrentGeneratedVersion = 4;
 
     [Header("Escala da missão")]
     [SerializeField] private float earthOrbit = 560f;
@@ -49,6 +49,9 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
             return;
         if (gameObject.scene.path != "Assets/Scenes/ViagemGalactica.unity")
             return;
+
+        // Corrige as configurações de importação antes de reconstruir os materiais.
+        NormalizeSolarTextureImportSettings();
 
         EnsureWorld();
         EditorSceneManager.MarkSceneDirty(gameObject.scene);
@@ -485,25 +488,159 @@ public sealed class GalacticJourneySceneRuntime : MonoBehaviour
         return material;
     }
 
+#if UNITY_EDITOR
+    private static readonly string[] SolarTexturePaths =
+    {
+        "Assets/Textures/Planets/Mercury/2k_mercury.jpg",
+        "Assets/Textures/Planets/Venus/2k_venus_surface.jpg",
+        "Assets/Textures/Planets/Earth/2k_earth_daymap.jpg",
+        "Assets/Textures/Planets/Mars/2k_mars.jpg",
+        "Assets/Textures/Planets/Jupiter/2k_jupiter.jpg",
+        "Assets/Textures/Planets/Saturn/2k_saturn.jpg",
+        "Assets/Textures/Planets/Uranus/2k_uranus.jpg",
+        "Assets/Textures/Planets/Neptune/2k_neptune.jpg",
+        "Assets/Textures/Sun/2k_sun.jpg",
+        "Assets/Textures/Satellites/Moon/2k_moon.jpg"
+    };
+
+    private static void NormalizeSolarTextureImportSettings()
+    {
+        foreach (string texturePath in SolarTexturePaths)
+        {
+            TextureImporter importer = AssetImporter.GetAtPath(texturePath) as TextureImporter;
+            if (importer == null)
+            {
+                Debug.LogWarning("[Viagem Galáctica] Textura não encontrada para importação: " + texturePath);
+                continue;
+            }
+
+            bool changed = false;
+
+            if (importer.textureType != TextureImporterType.Default)
+            {
+                importer.textureType = TextureImporterType.Default;
+                changed = true;
+            }
+
+            if (!importer.sRGBTexture)
+            {
+                importer.sRGBTexture = true;
+                changed = true;
+            }
+
+            if (!importer.mipmapEnabled)
+            {
+                importer.mipmapEnabled = true;
+                changed = true;
+            }
+
+            if (importer.maxTextureSize != 2048)
+            {
+                importer.maxTextureSize = 2048;
+                changed = true;
+            }
+
+            if (importer.wrapMode != TextureWrapMode.Repeat)
+            {
+                importer.wrapMode = TextureWrapMode.Repeat;
+                changed = true;
+            }
+
+            if (importer.filterMode != FilterMode.Bilinear)
+            {
+                importer.filterMode = FilterMode.Bilinear;
+                changed = true;
+            }
+
+            if (importer.anisoLevel != 4)
+            {
+                importer.anisoLevel = 4;
+                changed = true;
+            }
+
+            if (changed)
+                importer.SaveAndReimport();
+        }
+    }
+#endif
+
+    private static string TexturePath(string filename)
+    {
+        switch (filename)
+        {
+            case "2k_mercury.jpg": return "Assets/Textures/Planets/Mercury/2k_mercury.jpg";
+            case "2k_venus_surface.jpg": return "Assets/Textures/Planets/Venus/2k_venus_surface.jpg";
+            case "2k_earth_daymap.jpg": return "Assets/Textures/Planets/Earth/2k_earth_daymap.jpg";
+            case "2k_mars.jpg": return "Assets/Textures/Planets/Mars/2k_mars.jpg";
+            case "2k_jupiter.jpg": return "Assets/Textures/Planets/Jupiter/2k_jupiter.jpg";
+            case "2k_saturn.jpg": return "Assets/Textures/Planets/Saturn/2k_saturn.jpg";
+            case "2k_uranus.jpg": return "Assets/Textures/Planets/Uranus/2k_uranus.jpg";
+            case "2k_neptune.jpg": return "Assets/Textures/Planets/Neptune/2k_neptune.jpg";
+            case "2k_sun.jpg": return "Assets/Textures/Sun/2k_sun.jpg";
+            case "2k_moon.jpg": return "Assets/Textures/Satellites/Moon/2k_moon.jpg";
+            default: return string.Empty;
+        }
+    }
+
     private static void TryApplyTexture(Material material, string filename)
     {
 #if UNITY_EDITOR
-        if (string.IsNullOrEmpty(filename)) return;
-        string[] guids = AssetDatabase.FindAssets(PathWithoutExtension(filename) + " t:Texture2D");
-        foreach (string guid in guids)
+        if (material == null || string.IsNullOrEmpty(filename))
+            return;
+
+        string path = TexturePath(filename);
+        if (string.IsNullOrEmpty(path))
         {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            if (!path.EndsWith(filename, StringComparison.OrdinalIgnoreCase)) continue;
-            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (texture == null) continue;
-            if (material.HasProperty("_BaseColorMap")) material.SetTexture("_BaseColorMap", texture);
-            if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
-            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
-            if (material.HasProperty("_UnlitColorMap")) material.SetTexture("_UnlitColorMap", texture);
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
-            EditorUtility.SetDirty(material);
-            break;
+            Debug.LogWarning("[Viagem Galáctica] Não existe caminho configurado para: " + filename);
+            return;
         }
+
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (texture == null)
+        {
+            Debug.LogError("[Viagem Galáctica] Não foi possível carregar a textura: " + path);
+            return;
+        }
+
+        bool assigned = false;
+
+        if (material.HasProperty("_BaseMap"))
+        {
+            material.SetTexture("_BaseMap", texture);
+            assigned = true;
+        }
+
+        if (material.HasProperty("_MainTex"))
+        {
+            material.SetTexture("_MainTex", texture);
+            assigned = true;
+        }
+
+        if (material.HasProperty("_BaseColorMap"))
+        {
+            material.SetTexture("_BaseColorMap", texture);
+            assigned = true;
+        }
+
+        if (material.HasProperty("_UnlitColorMap"))
+        {
+            material.SetTexture("_UnlitColorMap", texture);
+            assigned = true;
+        }
+
+        if (!assigned)
+        {
+            Debug.LogWarning("[Viagem Galáctica] O material não possui propriedade de textura compatível: " + material.name);
+            return;
+        }
+
+        if (material.HasProperty("_BaseColor"))
+            material.SetColor("_BaseColor", Color.white);
+
+        if (material.HasProperty("_Color"))
+            material.SetColor("_Color", Color.white);
+
+        EditorUtility.SetDirty(material);
 #endif
     }
 
